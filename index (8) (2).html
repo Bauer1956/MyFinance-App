@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101d35">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>MyFinance – Deine Finanzen im Blick</title>
+<style>
+:root{--navy:#101d35;--blue:#315efb;--bg:#f3f5f9;--card:#fff;--text:#172033;--muted:#738096;--line:#e5e9f0;--green:#14845b;--red:#c44747;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1120px;margin:auto;padding:22px 20px 100px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{font-weight:800;font-size:23px;letter-spacing:-.5px;color:var(--navy)}.brand small{display:block;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0}
+.header-actions{display:flex;gap:8px;align-items:center}.month{display:flex;gap:10px;align-items:center;color:var(--muted);font-weight:600}.month button,.iconbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;color:var(--text)}
+h1{font-size:25px;margin:0 0 5px;letter-spacing:-.5px}h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:20px 0}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 2px 10px #1a2a4406}.stat .label{font-size:13px;color:var(--muted)}.stat .value{font-size:23px;font-weight:750;margin-top:8px;letter-spacing:-.5px}.positive{color:var(--green)}.negative{color:var(--red)}
+.tabs{display:flex;gap:7px;overflow:auto;padding:5px;background:#e9edf4;border-radius:14px;margin:20px 0}.tab{border:0;background:transparent;padding:10px 14px;border-radius:10px;color:#647087;font-weight:650;white-space:nowrap}.tab.active{background:#fff;color:var(--navy);box-shadow:0 1px 4px #1a2a4414}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0;flex-wrap:wrap}.btn{border:0;border-radius:11px;padding:10px 14px;background:var(--blue);color:white;font-weight:650}.btn.secondary{background:#edf1f8;color:var(--navy)}.btn.danger{background:#fff0f0;color:var(--red)}.btn.smallbtn{padding:7px 10px;font-size:13px}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:14px}th{font-size:12px;color:var(--muted);font-weight:650}td:last-child,th:last-child{text-align:right}.actions{display:flex;justify-content:flex-end;gap:6px}.empty{text-align:center;padding:35px 10px;color:var(--muted)}
+.account-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.account{border:1px solid var(--line);border-radius:15px;padding:16px;background:#fff}.account .balance{font-size:22px;font-weight:750;margin:12px 0 4px}.pill{display:inline-block;border-radius:30px;background:#edf1f8;color:#59677d;padding:4px 8px;font-size:11px;font-weight:700}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:650}.field input,.field select,.field textarea{width:100%;border:1px solid #dce2eb;border-radius:10px;padding:10px 11px;background:#fff;color:var(--text);min-width:0}.modal{position:fixed;inset:0;background:#101d3580;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal.show{display:flex}.dialog{background:#fff;border-radius:20px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 80px #101d3540}.dialoghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.dialogfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.notice{background:#fff8e8;border:1px solid #f1dfb5;border-radius:13px;padding:12px 14px;color:#76551b;font-size:13px;margin:14px 0}.rate-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.hidden{display:none!important}
+@media(max-width:720px){.app{padding:16px 13px 90px}.grid{grid-template-columns:repeat(2,1fr);gap:9px}.stat{padding:14px}.stat .value{font-size:19px}.brand{font-size:20px}.month{font-size:13px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.header-actions .month-label{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">MyFinance<small>Deine Finanzen. Dein Überblick.</small></div>
+  <div class="header-actions"><div class="month"><button id="prevMonth" aria-label="Vorheriger Monat">‹</button><span id="monthLabel" class="month-label"></span><button id="nextMonth" aria-label="Nächster Monat">›</button></div><button class="iconbtn" id="profileBtn">Profil ▾</button></div>
+</header>
+<section>
+  <h1 id="greeting">Deine Finanzen im Blick.</h1><div class="muted small" id="subtitle">Übersicht in deiner Basiswährung</div>
+  <div class="grid">
+    <div class="stat"><div class="label">Gesamtvermögen</div><div class="value" id="totalAssets">CHF 0.00</div></div>
+    <div class="stat"><div class="label">Einnahmen im Monat</div><div class="value positive" id="monthIncome">CHF 0.00</div></div>
+    <div class="stat"><div class="label">Ausgaben im Monat</div><div class="value negative" id="monthExpense">CHF 0.00</div></div>
+    <div class="stat"><div class="label">Monatlicher Saldo</div><div class="value" id="monthBalance">CHF 0.00</div></div>
+  </div>
+</section>
+<nav class="tabs">
+  <button class="tab active" data-tab="overview">⌂ Übersicht</button>
+  <button class="tab" data-tab="transactions">↕ Buchungen</button>
+  <button class="tab" data-tab="accounts">▤ Konten</button>
+  <button class="tab" data-tab="settings">⚙ Einstellungen</button>
+</nav>
+<main id="overview" class="view">
+  <div class="toolbar"><h2>Letzte Buchungen</h2><button class="btn" id="quickAdd">+ Buchung</button></div>
+  <div class="panel"><div id="recentTransactions"></div></div>
+  <div class="toolbar"><h2>Konten</h2><button class="btn secondary" id="quickAccount">Konto verwalten</button></div>
+  <div id="overviewAccounts" class="account-grid"></div>
+</main>
+<main id="transactions" class="view hidden">
+  <div class="toolbar"><h2>Alle Buchungen</h2><div><button class="btn secondary" id="exportCsv">CSV exportieren</button> <button class="btn" id="addTransaction">+ Buchung</button></div></div>
+  <div class="panel"><div class="toolbar"><input id="transactionSearch" placeholder="Suchen…" style="max-width:260px;padding:9px 11px;border:1px solid var(--line);border-radius:10px"><select id="typeFilter" style="padding:9px;border:1px solid var(--line);border-radius:10px"><option value="all">Alle Typen</option><option value="income">Einnahmen</option><option value="expense">Ausgaben</option></select></div><div id="allTransactions"></div></div>
+</main>
+<main id="accounts" class="view hidden">
+  <div class="toolbar"><h2>Deine Konten</h2><button class="btn" id="addAccount">+ Konto hinzufügen</button></div>
+  <div id="allAccounts" class="account-grid"></div>
+  <div class="panel" style="margin-top:16px"><h3>Kontostand korrigieren</h3><p class="muted small">Eine Korrektur passt den Anfangssaldo an. Bereits erfasste Buchungen bleiben unverändert.</p><button class="btn secondary" id="adjustBalance">Kontostand ändern</button></div>
+</main>
+<main id="settings" class="view hidden">
+  <div class="panel"><h2>Währungseinstellungen</h2>
+    <div class="formgrid">
+      <div class="field"><label>Basiswährung für die Übersicht</label><select id="baseCurrency"></select></div>
+      <div class="field"><label>Dezimalstellen</label><select id="decimals"><option value="2">2</option><option value="0">0</option></select></div>
+    </div>
+    <p class="muted small">Jedes Konto behält seine eigene Währung. Die Übersicht rechnet alle Beträge anhand deiner manuell gepflegten Wechselkurse in die Basiswährung um.</p>
+    <h3 style="margin-top:22px">Manuelle Wechselkurse</h3><div id="rates"></div>
+    <div class="notice">Wechselkurs bedeutet: 1 Einheit der Fremdwährung = angegebener Betrag in deiner Basiswährung. Beispiel: 1 EUR = 0.95 CHF. Kurse werden nicht automatisch aktualisiert.</div>
+    <button class="btn" id="saveSettings">Einstellungen speichern</button>
+  </div>
+  <div class="panel" style="margin-top:16px"><h2>Dateien & Datensicherung</h2><p class="muted small">JSON enthält Konten, Buchungen, Währungen und Wechselkurse. CSV enthält Buchungen und kann wieder importiert werden.</p>
+    <div class="toolbar" style="justify-content:flex-start"><button class="btn secondary" id="exportJson">JSON-Backup exportieren</button><button class="btn secondary" id="importJsonBtn">JSON-Backup importieren</button><button class="btn secondary" id="importCsvBtn">CSV-Buchungen importieren</button></div>
+    <input type="file" id="jsonFile" accept=".json,application/json" class="hidden"><input type="file" id="csvFile" accept=".csv,text/csv" class="hidden">
+    <div class="notice">Importierte Daten ersetzen bei einem JSON-Backup den aktuellen lokalen Datenbestand. Erstelle vorher ein Backup. CSV-Import fügt Buchungen hinzu und ordnet sie anhand des Kontonamens zu.</div>
+  </div>
+  <div class="panel" style="margin-top:16px"><h2>Lokale Daten</h2><p class="muted small">Die Daten werden nur in diesem Browser auf diesem Gerät gespeichert (localStorage). Es gibt keine Synchronisierung zwischen Geräten.</p><button class="btn danger" id="resetData">Alle lokalen Daten löschen</button></div>
+</main>
+</div>
+<div class="modal" id="modal"><div class="dialog"><div class="dialoghead"><h2 id="modalTitle">Bearbeiten</h2><button class="iconbtn" id="closeModal">✕</button></div><div id="modalBody"></div><div class="dialogfoot"><button class="btn secondary" id="cancelModal">Abbrechen</button><button class="btn" id="saveModal">Speichern</button></div></div></div>
+<script>
+const KEY='myfinance-data-v2';
+const currencies=['CHF','EUR','USD','GBP','CAD','AUD','JPY','SEK','NOK','DKK','PLN','TRY'];
+const symbols={CHF:'CHF',EUR:'€',USD:'$',GBP:'£',CAD:'C$',AUD:'A$',JPY:'¥',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'zł',TRY:'₺'};
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Math.random().toString(36).slice(2,10);
+let selectedMonth=new Date(); selectedMonth.setDate(1);
+let data=load();
+function fresh(){return {base:'CHF',decimals:2,rates:{CHF:1,EUR:0.95,USD:0.89,GBP:1.13,CAD:0.65,AUD:0.59,JPY:0.006,SEK:0.085,NOK:0.084,DKK:0.127,PLN:0.22,TRY:0.027},accounts:[{id:uid(),name:'Privatkonto',type:'Bankkonto',currency:'CHF',initialBalance:0}],transactions:[]}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){return fresh()}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function account(id){return data.accounts.find(a=>a.id===id)}
+function balance(a){return Number(a.initialBalance||0)+data.transactions.filter(t=>t.accountId===a.id).reduce((s,t)=>s+(t.type==='income'?1:-1)*Number(t.amount),0)}
+function rate(c){if(c===data.base)return 1;return Number(data.rates[c]||0)}
+function convert(n,c){return Number(n)*rate(c)}
+function money(n,c=data.base){try{return new Intl.NumberFormat('de-CH',{style:'currency',currency:c,minimumFractionDigits:Number(data.decimals??2),maximumFractionDigits:Number(data.decimals??2)}).format(Number(n)||0)}catch(e){return `${c} ${(Number(n)||0).toFixed(2)}`}}
+function monthKey(d){return String(d||'').slice(0,7)}
+function inMonth(t){return monthKey(t.date)===`${selectedMonth.getFullYear()}-${String(selectedMonth.getMonth()+1).padStart(2,'0')}`}
+function dateFmt(d){return d?new Date(d+'T12:00:00').toLocaleDateString('de-CH'):'–'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function txRows(list){if(!list.length)return '<div class="empty">Noch keine Buchungen vorhanden.</div>';return `<div class="tablewrap"><table><thead><tr><th>Datum</th><th>Beschreibung</th><th>Konto</th><th>Kategorie</th><th>Betrag</th><th></th></tr></thead><tbody>${list.map(t=>{let a=account(t.accountId);return `<tr><td>${dateFmt(t.date)}</td><td><b>${esc(t.description)}</b></td><td>${esc(a?.name||'Unbekannt')}</td><td>${esc(t.category||'–')}</td><td class="${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'−'} ${money(t.amount,t.currency||a?.currency||data.base)}</td><td><div class="actions"><button class="btn secondary smallbtn" onclick="editTx('${t.id}')">Ändern</button><button class="btn danger smallbtn" onclick="deleteTx('${t.id}')">×</button></div></td></tr>`}).join('')}</tbody></table></div>`}
+function render(){
+ document.getElementById('monthLabel').textContent=selectedMonth.toLocaleDateString('de-CH',{month:'long',year:'numeric'});
+ document.getElementById('subtitle').textContent=`Übersicht in ${data.base} · Wechselkurse manuell gepflegt`;
+ let assets=data.accounts.reduce((s,a)=>s+convert(balance(a),a.currency),0);
+ let inc=data.transactions.filter(t=>inMonth(t)&&t.type==='income').reduce((s,t)=>s+convert(t.amount,t.currency||account(t.accountId)?.currency||data.base),0);
+ let exp=data.transactions.filter(t=>inMonth(t)&&t.type==='expense').reduce((s,t)=>s+convert(t.amount,t.currency||account(t.accountId)?.currency||data.base),0);
+ document.getElementById('totalAssets').textContent=money(assets);document.getElementById('monthIncome').textContent=money(inc);document.getElementById('monthExpense').textContent=money(exp);document.getElementById('monthBalance').textContent=money(inc-exp);
+ let sorted=[...data.transactions].sort((a,b)=>b.date.localeCompare(a.date));
+ document.getElementById('recentTransactions').innerHTML=txRows(sorted.slice(0,5));
+ document.getElementById('allTransactions').innerHTML=txRows(sorted.filter(t=>(document.getElementById('transactionSearch').value||'').toLowerCase().split(' ').every(q=>(t.description+' '+t.category).toLowerCase().includes(q))&&(document.getElementById('typeFilter').value==='all'||t.type===document.getElementById('typeFilter').value)));
+ const cards=data.accounts.map(a=>`<div class="account"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(a.name)}</b><span class="pill">${esc(a.currency)}</span></div><div class="balance">${money(balance(a),a.currency)}</div><div class="muted small">${esc(a.type)}</div><div class="toolbar"><button class="btn secondary smallbtn" onclick="editAccount('${a.id}')">Bearbeiten</button><button class="btn secondary smallbtn" onclick="editAccount('${a.id}',true)">Saldo ändern</button></div></div>`).join('')||'<div class="empty">Noch keine Konten angelegt.</div>';
+ document.getElementById('overviewAccounts').innerHTML=cards;document.getElementById('allAccounts').innerHTML=cards;
+ renderRates();
+}
+function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==tab));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.getElementById('prevMonth').onclick=()=>{selectedMonth.setMonth(selectedMonth.getMonth()-1);render()};
+document.getElementById('nextMonth').onclick=()=>{selectedMonth.setMonth(selectedMonth.getMonth()+1);render()};
+document.getElementById('quickAdd').onclick=document.getElementById('addTransaction').onclick=()=>txForm();
+document.getElementById('quickAccount').onclick=document.getElementById('addAccount').onclick=()=>accountForm();
+document.getElementById('transactionSearch').oninput=render;document.getElementById('typeFilter').onchange=render;
+let saveHandler=null;
+function openModal(title,body,handler){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;saveHandler=handler;document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show');saveHandler=null}
+document.getElementById('closeModal').onclick=document.getElementById('cancelModal').onclick=closeModal;
+document.getElementById('saveModal').onclick=()=>{if(saveHandler&&saveHandler()!==false)closeModal()};
+function txForm(id=null){let t=data.transactions.find(x=>x.id===id)||{type:'expense',date:today(),description:'',category:'',amount:'',accountId:data.accounts[0]?.id||'',currency:account(data.accounts[0]?.id)?.currency||data.base};if(!data.accounts.length){alert('Bitte zuerst ein Konto anlegen.');showTab('accounts');return}
+openModal(id?'Buchung bearbeiten':'Neue Buchung',`<div class="formgrid">
+<div class="field"><label>Art</label><select id="fType"><option value="expense">Ausgabe</option><option value="income">Einnahme</option></select></div>
+<div class="field"><label>Datum</label><input id="fDate" type="date" value="${t.date}"></div>
+<div class="field full"><label>Beschreibung</label><input id="fDesc" value="${esc(t.description)}" placeholder="z. B. Einkauf"></div>
+<div class="field"><label>Betrag</label><input id="fAmount" type="number" step="0.01" min="0" value="${t.amount}"></div>
+<div class="field"><label>Konto</label><select id="fAccount">${data.accounts.map(a=>`<option value="${a.id}">${esc(a.name)} (${a.currency})</option>`).join('')}</select></div>
+<div class="field"><label>Kategorie</label><input id="fCategory" value="${esc(t.category)}" placeholder="z. B. Wohnen"></div>
+<div class="field"><label>Währung</label><input id="fCurrency" disabled value="${esc(account(t.accountId)?.currency||t.currency||data.base)}"></div>
+</div>`,()=>{let a=account(document.getElementById('fAccount').value),amount=Number(document.getElementById('fAmount').value);if(!a||!document.getElementById('fDesc').value.trim()||!Number.isFinite(amount)||amount<=0){alert('Bitte Beschreibung, Konto und einen Betrag größer als 0 eingeben.');return false}
+let item={id:t.id||uid(),type:document.getElementById('fType').value,date:document.getElementById('fDate').value||today(),description:document.getElementById('fDesc').value.trim(),amount,accountId:a.id,currency:a.currency,category:document.getElementById('fCategory').value.trim()};if(id)data.transactions=data.transactions.map(x=>x.id===id?item:x);else data.transactions.push(item);persist()});
+document.getElementById('fType').value=t.type;document.getElementById('fAccount').value=t.accountId||data.accounts[0].id;
+document.getElementById('fAccount').onchange=()=>document.getElementById('fCurrency').value=account(document.getElementById('fAccount').value).currency;
+}
+function editTx(id){txForm(id)}function deleteTx(id){if(confirm('Diese Buchung wirklich löschen?')){data.transactions=data.transactions.filter(t=>t.id!==id);persist()}}
+function accountForm(id=null,adjust=false){let a=account(id)||{name:'',type:'Bankkonto',currency:data.base,initialBalance:0};let current=adjust&&id?balance(a):a.initialBalance;
+openModal(adjust?'Kontostand ändern':(id?'Konto bearbeiten':'Konto hinzufügen'),`<div class="formgrid">
+${adjust?`<div class="field full"><label>Konto</label><input disabled value="${esc(a.name)}"></div><div class="field"><label>Neuer aktueller Kontostand (${a.currency})</label><input id="aBalance" type="number" step="0.01" value="${current}"></div>`:`<div class="field full"><label>Kontoname</label><input id="aName" value="${esc(a.name)}" placeholder="z. B. Sparkonto"></div><div class="field"><label>Kontotyp</label><select id="aType">${['Bankkonto','Sparkonto','Bargeld','Kreditkarte','Anlage','Sonstiges'].map(x=>`<option ${a.type===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>Kontowährung</label><select id="aCurrency">${currencies.map(c=>`<option ${a.currency===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="field"><label>Anfangssaldo</label><input id="aBalance" type="number" step="0.01" value="${a.initialBalance}"></div>`}
+</div>`,()=>{let val=Number(document.getElementById('aBalance').value);if(!Number.isFinite(val)){alert('Bitte einen gültigen Kontostand eingeben.');return false}if(adjust){a.initialBalance=val-data.transactions.filter(t=>t.accountId===id).reduce((s,t)=>s+(t.type==='income'?1:-1)*Number(t.amount),0)}else{if(!document.getElementById('aName').value.trim()){alert('Bitte einen Kontonamen eingeben.');return false}let obj={id:a.id||uid(),name:document.getElementById('aName').value.trim(),type:document.getElementById('aType').value,currency:document.getElementById('aCurrency').value,initialBalance:val};if(id)data.accounts=data.accounts.map(x=>x.id===id?obj:x);else data.accounts.push(obj)}persist()});
+}
+function editAccount(id,adjust=false){accountForm(id,adjust)}
+document.getElementById('adjustBalance').onclick=()=>{if(!data.accounts.length){alert('Noch keine Konten.');return}openModal('Konto auswählen',`<div class="field"><label>Konto</label><select id="chooseAccount">${data.accounts.map(a=>`<option value="${a.id}">${esc(a.name)} (${a.currency})</option>`)}</select></div>`,()=>{let id=document.getElementById('chooseAccount').value;closeModal();accountForm(id,true);return false})};
+function renderRates(){let baseSel=document.getElementById('baseCurrency');baseSel.innerHTML=currencies.map(c=>`<option ${data.base===c?'selected':''}>${c}</option>`).join('');document.getElementById('decimals').value=data.decimals??2;let base=baseSel.value||data.base;document.getElementById('rates').innerHTML=currencies.filter(c=>c!==base).map(c=>`<div class="rate-row"><b>1 ${c}</b><input data-rate="${c}" type="number" min="0.00000001" step="any" value="${Number(data.rates[c]||0)}" aria-label="Kurs ${c}"><span class="muted small">${base}</span></div>`).join('')}
+document.getElementById('baseCurrency').onchange=renderRates;
+document.getElementById('saveSettings').onclick=()=>{let b=document.getElementById('baseCurrency').value;data.base=b;data.decimals=Number(document.getElementById('decimals').value);document.querySelectorAll('[data-rate]').forEach(el=>{let v=Number(el.value);if(v>0)data.rates[el.dataset.rate]=v});data.rates[b]=1;persist();alert('Währungseinstellungen gespeichert.')};
+function download(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+document.getElementById('exportJson').onclick=()=>download('myfinance-backup-'+today()+'.json',JSON.stringify(data,null,2),'application/json');
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+document.getElementById('exportCsv').onclick=()=>{let rows=[['date','type','description','amount','currency','account','category'],...data.transactions.map(t=>[t.date,t.type,t.description,t.amount,t.currency||account(t.accountId)?.currency||data.base,account(t.accountId)?.name||'',t.category])];download('myfinance-buchungen-'+today()+'.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8')};
+document.getElementById('importJsonBtn').onclick=()=>document.getElementById('jsonFile').click();
+document.getElementById('importCsvBtn').onclick=()=>document.getElementById('csvFile').click();
+document.getElementById('jsonFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!Array.isArray(obj.accounts)||!Array.isArray(obj.transactions)||!obj.base)throw Error('Ungültiges Backup');if(confirm('Aktuelle Daten durch dieses Backup ersetzen?')){data=obj;persist();alert('Backup importiert.')}}catch(err){alert('Import fehlgeschlagen: '+err.message)}e.target.value=''};
+function parseCsv(text){let lines=text.replace(/^\ufeff/,'').split(/\r?\n/).filter(Boolean);let delim=(lines[0].match(/;/g)||[]).length> (lines[0].match(/,/g)||[]).length?';':',';return lines.map(line=>{let out=[],cur='',q=false;for(let i=0;i<line.length;i++){let ch=line[i];if(ch==='"'&&line[i+1]==='"'&&q){cur+='"';i++}else if(ch==='"')q=!q;else if(ch===delim&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out})}
+document.getElementById('csvFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let rows=parseCsv(await f.text()),head=rows.shift().map(x=>x.trim().toLowerCase()),idx=k=>head.indexOf(k);let added=0;for(let r of rows){let name=r[idx('account')]||'',a=data.accounts.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!a){a={id:uid(),name:name||'Importiertes Konto',type:'Bankkonto',currency:r[idx('currency')]||data.base,initialBalance:0};data.accounts.push(a)}let amount=Number(String(r[idx('amount')]||'').replace(',','.'));if(!Number.isFinite(amount)||amount<=0)continue;data.transactions.push({id:uid(),date:r[idx('date')]||today(),type:r[idx('type')]==='income'?'income':'expense',description:r[idx('description')]||'CSV-Import',amount,accountId:a.id,currency:a.currency,category:r[idx('category')]||''});added++}persist();alert(`${added} Buchung(en) importiert.`)}catch(err){alert('CSV-Import fehlgeschlagen: '+err.message)}e.target.value=''};
+document.getElementById('resetData').onclick=()=>{if(confirm('Wirklich alle MyFinance-Daten in diesem Browser löschen?')){data=fresh();persist();alert('Lokale Daten wurden zurückgesetzt.')}};
+document.getElementById('profileBtn').onclick=()=>alert('Lokaler Demo-Prototyp · Daten bleiben auf diesem Gerät im Browser gespeichert.');
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
