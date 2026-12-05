@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="MyFinance – persönliche Einnahmen und Ausgaben verwalten, auch offline.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>MyFinance – Finanzen im Blick</title>
+  <style>
+    :root{color-scheme:light;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--primary:#2563eb;--income:#15803d;--expense:#dc2626;--border:#e2e8f0;--soft:#eff6ff}
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}.app{max-width:1100px;margin:0 auto;padding:clamp(14px,3vw,28px)}
+    header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.brand img{width:44px;height:44px}.brand h1{font-size:clamp(21px,4vw,28px);margin:0}.subtitle{color:var(--muted);font-size:13px;margin:2px 0 0}.header-actions,.toolbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 4px 14px #0f172a08}.label{color:var(--muted);font-size:13px}.amount{display:block;margin-top:6px;font-size:clamp(22px,4vw,30px);font-weight:750;overflow-wrap:anywhere}.income{color:var(--income)}.expense{color:var(--expense)}.grid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:16px}h2{font-size:18px;margin:0 0 14px}
+    form{display:grid;gap:11px}label{display:grid;gap:5px;color:var(--muted);font-size:13px}input,select,button{font:inherit}input,select{width:100%;min-height:42px;border-radius:9px;border:1px solid var(--border);padding:9px 11px;background:white;color:var(--text)}input:focus,select:focus,button:focus-visible{outline:3px solid #bfdbfe;outline-offset:1px}button{min-height:40px;cursor:pointer;border:0;border-radius:9px;padding:9px 13px;background:var(--primary);color:white;font-weight:650}button:hover{filter:brightness(.96)}button.secondary{background:#e2e8f0;color:var(--text)}button.danger{background:#fee2e2;color:#991b1b}.form-submit{margin-top:3px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.toolbar h2{margin:0}.toolbar-actions select{width:auto;min-width:140px}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:middle}th{color:var(--muted);font-size:12px;white-space:nowrap}td:last-child,th:last-child{text-align:right}.delete{min-height:32px;padding:5px 9px;background:#fee2e2;color:#991b1b;font-size:13px}.empty{text-align:center;color:var(--muted);padding:28px 8px}.notice{display:none;margin:0 0 14px;padding:11px 13px;border-radius:10px;background:var(--soft);color:#1e40af;font-size:14px}.notice.show{display:block}.fine-print{margin:14px 2px 0;color:var(--muted);font-size:12px}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:760px){.summary{gap:9px}.card{padding:14px}.grid{grid-template-columns:1fr}.toolbar{align-items:flex-start;flex-direction:column}.toolbar-actions{width:100%}.toolbar-actions select{flex:1}.header-actions{justify-content:flex-end}.subtitle{display:none}}
+    @media(max-width:480px){.app{padding:12px}.brand{gap:8px}.brand img{width:36px;height:36px}.header-actions button{padding-inline:9px;font-size:13px}.summary{grid-template-columns:1fr}.amount{font-size:24px}.header-actions{gap:5px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand"><img src="icon.svg" alt=""><div><h1>MyFinance</h1><p class="subtitle">Deine Finanzen – übersichtlich und privat</p></div></div>
+      <div class="header-actions">
+        <button id="installButton" type="button" class="secondary" hidden>App installieren</button>
+        <button id="exportButton" type="button" class="secondary">CSV exportieren</button>
+      </div>
+    </header>
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+
+    <section class="summary" aria-label="Finanzübersicht">
+      <article class="card"><span class="label">Kontostand (alle Buchungen)</span><strong id="balance" class="amount">0,00&nbsp;€</strong></article>
+      <article class="card"><span class="label">Einnahmen gesamt</span><strong id="income" class="amount income">0,00&nbsp;€</strong></article>
+      <article class="card"><span class="label">Ausgaben gesamt</span><strong id="expense" class="amount expense">0,00&nbsp;€</strong></article>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Neue Buchung</h2>
+        <form id="transactionForm">
+          <label for="type">Art<select id="type" required><option value="expense">Ausgabe</option><option value="income">Einnahme</option></select></label>
+          <label for="amount">Betrag (€)<input id="amount" type="number" min="0.01" max="999999999" step="0.01" inputmode="decimal" placeholder="0,00" required></label>
+          <label for="description">Beschreibung<input id="description" type="text" maxlength="80" placeholder="z. B. Lebensmittel" required></label>
+          <label for="category">Kategorie<select id="category"><option>Lebensmittel</option><option>Wohnen</option><option>Miete</option><option>Mobilität</option><option>Gesundheit</option><option>Freizeit</option><option>Gehalt</option><option>Versicherungen</option><option>Sonstiges</option></select></label>
+          <label for="date">Datum<input id="date" type="date" required></label>
+          <button class="form-submit" type="submit">Buchung speichern</button>
+        </form>
+        <p class="fine-print">Deine Daten bleiben lokal in diesem Browser. Erstelle regelmäßig eine Sicherungskopie.</p>
+      </article>
+
+      <article class="card">
+        <div class="toolbar">
+          <h2>Buchungen</h2>
+          <div class="toolbar-actions">
+            <label class="visually-hidden" for="monthFilter">Monat filtern</label>
+            <select id="monthFilter" aria-label="Monat filtern"><option value="all">Alle Monate</option></select>
+            <button id="backupButton" type="button" class="secondary">Sicherung</button>
+            <button id="restoreButton" type="button" class="secondary">Import</button>
+            <button id="clearButton" type="button" class="danger">Alles löschen</button>
+            <input id="importFile" class="visually-hidden" type="file" accept="application/json,.json">
+          </div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Beschreibung</th><th>Kategorie</th><th>Datum</th><th>Betrag</th><th><span class="visually-hidden">Aktion</span></th></tr></thead>
+          <tbody id="transactionList"></tbody>
+        </table></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+    const STORAGE_KEY = 'myfinance.transactions.v1';
+    const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+    const form = document.getElementById('transactionForm');
+    const list = document.getElementById('transactionList');
+    const monthFilter = document.getElementById('monthFilter');
+    const notice = document.getElementById('notice');
+    let transactions = loadTransactions();
+    let installPrompt = null;
+
+    function localDateString(date = new Date()) {
+      const offset = date.getTimezoneOffset();
+      return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 10);
+    }
+    document.getElementById('date').value = localDateString();
+
+    function showNotice(message) {
+      notice.textContent = message;
+      notice.classList.add('show');
+      window.clearTimeout(showNotice.timer);
+      showNotice.timer = window.setTimeout(() => notice.classList.remove('show'), 6000);
+    }
+    function validTransaction(item) {
+      return item && (item.type === 'income' || item.type === 'expense') && Number.isFinite(Number(item.amount)) && Number(item.amount) > 0 && typeof item.description === 'string' && typeof item.category === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date);
+    }
+    function loadTransactions() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (!Array.isArray(data)) return [];
+        return data.filter(validTransaction).map(item => ({ ...item, amount: Number(item.amount), id: String(item.id || makeId()) }));
+      } catch (error) {
+        return [];
+      }
+    }
+    function makeId() {
+      return globalThis.crypto && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+    function saveTransactions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+        return true;
+      } catch (error) {
+        showNotice('Speichern nicht möglich. Bitte prüfe den verfügbaren Speicherplatz deines Browsers.');
+        return false;
+      }
+    }
+    function escapeHtml(value) {
+      const element = document.createElement('span');
+      element.textContent = String(value);
+      return element.innerHTML;
+    }
+    function monthName(monthKey) {
+      if (monthKey === 'all') return 'Alle Monate';
+      const [year, month] = monthKey.split('-');
+      return new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' }).format(new Date(Number(year), Number(month) - 1, 1));
+    }
+    function updateMonthFilter() {
+      const selected = monthFilter.value;
+      const months = [...new Set(transactions.map(item => item.date.slice(0, 7)))].sort((a, b) => b.localeCompare(a));
+      monthFilter.innerHTML = '<option value="all">Alle Monate</option>' + months.map(month => `<option value="${month}">${escapeHtml(monthName(month))}</option>`).join('');
+      monthFilter.value = months.includes(selected) ? selected : 'all';
+    }
+    function render() {
+      updateMonthFilter();
+      const filter = monthFilter.value || 'all';
+      const visible = transactions.filter(item => filter === 'all' || item.date.startsWith(filter)).sort((a, b) => b.date.localeCompare(a.date));
+      let income = 0, expense = 0;
+      transactions.forEach(item => { if (item.type === 'income') income += item.amount; else expense += item.amount; });
+      document.getElementById('balance').textContent = euro.format(income - expense);
+      document.getElementById('income').textContent = euro.format(income);
+      document.getElementById('expense').textContent = euro.format(expense);
+      if (!visible.length) {
+        list.innerHTML = `<tr><td class="empty" colspan="5">${transactions.length ? 'Für diesen Monat gibt es keine Buchungen.' : 'Noch keine Buchungen vorhanden.'}</td></tr>`;
+        return;
+      }
+      list.innerHTML = visible.map(item => {
+        const isIncome = item.type === 'income';
+        const date = new Intl.DateTimeFormat('de-DE').format(new Date(item.date + 'T12:00:00'));
+        return `<tr><td>${escapeHtml(item.description)}</td><td>${escapeHtml(item.category)}</td><td>${date}</td><td class="${isIncome ? 'income' : 'expense'}"><strong>${isIncome ? '+' : '−'} ${euro.format(item.amount)}</strong></td><td><button class="delete" type="button" data-id="${escapeHtml(item.id)}" aria-label="Buchung ${escapeHtml(item.description)} löschen">Löschen</button></td></tr>`;
+      }).join('');
+    }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const amount = Number(document.getElementById('amount').value);
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      transactions.push({ id: makeId(), type: document.getElementById('type').value, amount, description: document.getElementById('description').value.trim(), category: document.getElementById('category').value, date: document.getElementById('date').value });
+      if (saveTransactions()) {
+        form.reset();
+        document.getElementById('date').value = localDateString();
+        monthFilter.value = 'all';
+        render();
+        showNotice('Buchung wurde gespeichert.');
+      }
+    });
+    list.addEventListener('click', event => {
+      const button = event.target.closest('.delete');
+      if (!button) return;
+      transactions = transactions.filter(item => item.id !== button.dataset.id);
+      saveTransactions();
+      render();
+    });
+    monthFilter.addEventListener('change', render);
+    document.getElementById('clearButton').addEventListener('click', () => {
+      if (transactions.length && confirm('Wirklich alle Buchungen löschen? Dieser Schritt kann nicht rückgängig gemacht werden.')) {
+        transactions = [];
+        saveTransactions();
+        render();
+        showNotice('Alle Buchungen wurden gelöscht.');
+      }
+    });
+    function downloadFile(filename, content, type) {
+      const url = URL.createObjectURL(new Blob([content], { type }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    document.getElementById('exportButton').addEventListener('click', () => {
+      const rows = [['Datum', 'Art', 'Beschreibung', 'Kategorie', 'Betrag'], ...transactions.map(item => [item.date, item.type === 'income' ? 'Einnahme' : 'Ausgabe', item.description, item.category, item.amount.toFixed(2).replace('.', ',')])];
+      const csv = rows.map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(';')).join('\r\n');
+      downloadFile('myfinance-buchungen.csv', '\ufeff' + csv, 'text/csv;charset=utf-8');
+    });
+    document.getElementById('backupButton').addEventListener('click', () => {
+      downloadFile(`myfinance-sicherung-${localDateString()}.json`, JSON.stringify({ app: 'MyFinance', version: 1, exportedAt: new Date().toISOString(), transactions }, null, 2), 'application/json');
+      showNotice('Sicherung wurde heruntergeladen. Bewahre die Datei an einem sicheren Ort auf.');
+    });
+    const importFile = document.getElementById('importFile');
+    document.getElementById('restoreButton').addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', async () => {
+      const file = importFile.files && importFile.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const imported = Array.isArray(parsed) ? parsed : parsed.transactions;
+        if (!Array.isArray(imported) || !imported.every(validTransaction)) throw new Error('Ungültiges Sicherungsformat');
+        if (!confirm(`Sicherung mit ${imported.length} Buchungen importieren? Die derzeitigen Buchungen werden ersetzt.`)) return;
+        transactions = imported.map(item => ({ ...item, id: String(item.id || makeId()), amount: Number(item.amount) }));
+        if (saveTransactions()) { monthFilter.value = 'all'; render(); showNotice('Sicherung wurde importiert.'); }
+      } catch (error) {
+        showNotice('Die Datei konnte nicht gelesen werden. Bitte wähle eine gültige MyFinance-JSON-Sicherung.');
+      } finally { importFile.value = ''; }
+    });
+
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installPrompt = event;
+      document.getElementById('installButton').hidden = false;
+    });
+    document.getElementById('installButton').addEventListener('click', async () => {
+      if (!installPrompt) { showNotice('Zum Installieren bitte das Browsermenü öffnen und „App installieren“ oder „Zum Startbildschirm hinzufügen“ auswählen.'); return; }
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      document.getElementById('installButton').hidden = true;
+    });
+    window.addEventListener('appinstalled', () => showNotice('MyFinance wurde installiert.'));
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => showNotice('Offline-Speicherung konnte nicht eingerichtet werden.')));
+    }
+    render();
+  </script>
+</body>
+</html>
